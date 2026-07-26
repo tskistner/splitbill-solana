@@ -1,0 +1,26 @@
+import { useMemo, type ReactNode } from 'react';
+import {
+  ConnectionProvider,
+  WalletProvider,
+} from '@solana/wallet-adapter-react';
+import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
+import { PhantomWalletAdapter } from '@solana/wallet-adapter-phantom';
+import { RPC_URL } from '@/config/solana';
+
+import '@solana/wallet-adapter-react-ui/styles.css';
+
+interface AppWalletProviderProps {
+  children: ReactNode;
+}
+
+export function AppWalletProvider({ children }: AppWalletProviderProps) {
+  const wallets = useMemo(() => [new PhantomWalletAdapter()], []);
+
+  return (
+    <ConnectionProvider endpoint={RPC_URL} config={{ commitment: 'confirmed' }}>
+      <WalletProvider wallets={wallets} autoConnect>
+        <WalletModalProvider>{children}</WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
+  );
+}
